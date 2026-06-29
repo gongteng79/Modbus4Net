@@ -1,0 +1,26 @@
+using System.IO.Ports;
+using Modbus4Net;
+using Modbus4Net.Serial; // 包含 SerialPortAdapter
+// ... 其他命名空间
+
+SerialPort port = new SerialPort("COM1");
+port.BaudRate = 9600;
+port.DataBits = 8;
+port.Parity = Parity.None;
+port.StopBits = StopBits.One;
+
+var adapter = new SerialPortAdapter(port);
+
+var factory = new ModbusFactory();
+
+var transport = factory.CreateCustomTransport(adapter);
+var master = factory.CreateCustomMaster(transport);
+
+port.Open();
+
+// 发送 B6 A5 59 02 00 01 01 ...
+byte[] requestData = new byte[] { 0x01 };
+byte[] response = master.ExecuteCustomCommand(0x59, 0x02, requestData);
+
+// 现在 response 已经是解析好的 16 字节 Payload 了：
+// [15 27 00 00 00 00 00 00 13 27 00 00 00 00 00 00]
